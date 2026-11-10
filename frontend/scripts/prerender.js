@@ -112,6 +112,62 @@ const { stations } = DATA;
 const { bundles, matrix } = buildAll(DATA);
 const { docs: DOCS, nav: DOC_NAV } = buildDocs(bundles, DATA.stationLines, matrix);
 
+// --- 検索に出す駅をしぼるスイッチ（既定は切。2026-11-11に用意） ------------------
+//
+// AdSense の6回目の審査（2026-11-07申込）がまた「有用性の低いコンテンツ」で落ちたときに、
+// すぐ入れられるように用意した。切のあいだは出力が1バイトも変わらない。
+//
+// 入れ方: 下の INDEX_GATE_DEFAULT を「検索に出す駅の数」に書き換えて公開する（1行）。
+// 手元で試すときは環境変数 EKI_INDEX_GATE に同じ数を入れてビルドする（環境変数が優先）
+// （例 EKI_INDEX_GATE=300 → 1日の乗降客数の多い順に300駅を検索に出す）。
+// これに加えて、各都道府県の上位3駅と各路線の上位2駅は必ず出す。乗降客数だけで切ると
+// 31県の都道府県ページと19本の路線ページで、リンクのある駅が0になったため（300駅で試した結果）。
+// 残りの駅のページは消さない。URL も画面もそのままで、静的HTMLだけ次の4つを変える。
+//   1. noindex,follow を付ける（renderPage が広告のタグも外す）
+//   2. sitemap.xml に載せない
+//   3. ほかのページの静的HTMLからリンクしない（駅名の文字だけ残す）
+//   4. verifyOutput は「検索に出す駅が都道府県ページからたどれるか」だけを見る
+// 3 まで入れる理由: noindex にしただけで全ページからリンクしたままの状態は、それで
+// 不承認になった運営者の記録がある（D:/ClaudeData/research/adsense-low-value-content/ の
+// smallwebapps PR18。AdSense は検索の決まりとは別にサイトの全ページを見うる）。
+// 画面（React）のリンクは変えていない。検索や比較の道具として全駅を引けるままにするため。
+// 戻し方: INDEX_GATE_DEFAULT を 0 に戻して公開する。
+const INDEX_GATE_DEFAULT = 0;
+const INDEX_GATE = Number(process.env.EKI_INDEX_GATE || INDEX_GATE_DEFAULT);
+if (!Number.isInteger(INDEX_GATE) || INDEX_GATE < 0) {
+  throw new Error(`EKI_INDEX_GATE は0以上の整数で指定してください: ${process.env.EKI_INDEX_GATE}`);
+}
+// 検索に出さない駅の slug。切のときは空
+const GATED = new Set();
+if (INDEX_GATE > 0) {
+  const prefOf = new Map(stations.map((st) => [st.slug, st.prefecture]));
+  const ranked = [...bundles.values()]
+    .map((b) => ({
+      slug: b.slug,
+      daily: b.public.ridership?.daily ?? 0,
+      groups: [[`pref:${prefOf.get(b.slug)}`, 3], ...b.lines.map((l) => [`line:${l.slug}`, 2])],
+    }))
+    .sort((x, y) => y.daily - x.daily || (x.slug < y.slug ? -1 : 1));
+  // 多い順に見ていくので、seen がその都道府県・路線での順位になる
+  const seen = new Map();
+  ranked.forEach((r, i) => {
+    let keep = i < INDEX_GATE;
+    for (const [key, min] of r.groups) {
+      const n = seen.get(key) ?? 0;
+      if (n < min) keep = true;
+      seen.set(key, n + 1);
+    }
+    if (!keep) GATED.add(r.slug);
+  });
+}
+// 検索に出さない駅へのリンクを、駅名の文字だけにする
+function unlinkGated(html) {
+  if (GATED.size === 0) return html;
+  return html.replace(/<a href="\/([^"/]+)">([\s\S]*?)<\/a>/g, (m, slug, inner) =>
+    GATED.has(slug) ? `<span>${inner}</span>` : m
+  );
+}
+
 const TEMPLATE_PATH = path.join(DIST, "index.html");
 if (!fs.existsSync(TEMPLATE_PATH)) {
   throw new Error(`dist/index.html がありません。先に vite build を実行してください: ${TEMPLATE_PATH}`);
@@ -204,7 +260,7 @@ function renderPage(page) {
   html = html.replace(/\s*<title>[\s\S]*?<\/title>/, "");
   html = html.replace(/\s*<meta\s+name="description"[\s\S]*?\/>/, "");
   html = html.replace("</head>", `${metaTags(page)}\n  </head>`);
-  html = html.replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
+  html = html.replace('<div id="root"></div>', `<div id="root">${unlinkGated(page.body)}</div>`);
   // 検索に出さないページ（送信完了・お気に入り・404）には広告のタグを入れない。
   // Google パブリッシャー ポリシーは、お礼・終了・エラーのような行き止まりのページに広告を置かないよう求めている
   // （https://support.google.com/publisherpolicies/answer/11112688。2026-11-06）
@@ -519,6 +575,8 @@ function stationPage(station) {
     title: stationTitle(station.name_ja),
     description: stationDescription(station.name_ja, main),
     canonicalPath: `/${station.slug}`,
+    // 検索に出す駅をしぼるスイッチ（INDEX_GATE）が入っているときだけ true になる
+    noindex: GATED.has(station.slug),
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -604,7 +662,7 @@ for (const station of stations) {
     continue;
   }
   writePage(page);
-  sitemapPaths.push(page.canonicalPath);
+  if (!page.noindex) sitemapPaths.push(page.canonicalPath);
   stationCount++;
 }
 
@@ -825,9 +883,31 @@ function verifyOutput() {
     .filter((f) => f === "index.html" || f === "prefectures.html" || f.startsWith("pref/"))
     .map((f) => fs.readFileSync(path.join(DIST, f), "utf-8"))
     .join("");
-  const unreachable = [...bundles.keys()].filter((slug) => !hubHtml.includes(`href="/${slug}"`));
+  // スイッチ（INDEX_GATE）で検索に出さない駅は、静的HTMLからリンクしない決まりなので見ない
+  const unreachable = [...bundles.keys()].filter((slug) => !GATED.has(slug) && !hubHtml.includes(`href="/${slug}"`));
   if (unreachable.length > 0) {
     errors.push(`都道府県ページからたどれない駅が${unreachable.length}駅ある: ${unreachable.slice(0, 10).join(", ")}`);
+  }
+
+  // スイッチが入っているとき: 検索に出さない駅が sitemap と静的HTMLのリンクに残っていないこと、
+  // そのページに noindex が付いていること
+  if (GATED.size > 0) {
+    const sitemap = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf-8");
+    const linked = new Set();
+    for (const file of files) {
+      const html = fs.readFileSync(path.join(DIST, file), "utf-8");
+      if (!html.includes("<main>")) continue;
+      for (const m of html.matchAll(/href="\/([^"/]+)"/g)) if (GATED.has(m[1])) linked.add(m[1]);
+    }
+    if (linked.size > 0) {
+      errors.push(`検索に出さない駅へのリンクが静的HTMLに残っている: ${linked.size}駅（${[...linked].slice(0, 10).join(", ")}）`);
+    }
+    for (const slug of GATED) {
+      if (sitemap.includes(`<loc>${SITE_URL}/${slug}</loc>`)) errors.push(`${slug}: 検索に出さない駅が sitemap に載っている`);
+      if (!fs.readFileSync(path.join(DIST, `${slug}.html`), "utf-8").includes('name="robots" content="noindex')) {
+        errors.push(`${slug}.html: 検索に出さない駅なのに noindex が付いていない`);
+      }
+    }
   }
 
   if (errors.length > 0) {
@@ -846,3 +926,6 @@ console.log(
   `静的HTMLを生成しました（駅${stationCount}ページ + 路線・記事${DOCS.length}ページ + 固定${STATIC_PAGES.length + 1}ページ / データ未整備でスキップ ${skipped}駅、SITE_URL=${SITE_URL}）`
 );
 console.log(`sitemap.xml を生成しました（${sitemapPaths.length}件のURL）`);
+if (INDEX_GATE > 0) {
+  console.log(`検索に出す駅をしぼっています（EKI_INDEX_GATE=${INDEX_GATE}: 出す ${bundles.size - GATED.size}駅・出さない ${GATED.size}駅）`);
+}
