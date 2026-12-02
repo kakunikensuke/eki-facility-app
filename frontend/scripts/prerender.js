@@ -65,6 +65,7 @@ import {
   CONTACT_FORM_FIELDS,
   CONTACT_FORM_HIDDEN,
   contactBlocks,
+  SITE_URL as PROD_SITE_URL,
 } from "../src/content/pages.js";
 import {
   HAZARD_KINDS,
@@ -104,7 +105,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // デプロイ先が1つしかないので既定値を本番URLにしている（Cloudflare Pages側の
 // 環境変数設定を増やさずに済ませるため）。別ドメインで使う場合のみ環境変数で上書きする。
-const SITE_URL = process.env.VITE_SITE_URL || "https://eki.kakuni-lab.com";
+// 本番URLの定義は src/content/pages.js の1か所（2026-12-02 に kakuni-lab.com へ移した）。
+const SITE_URL = process.env.VITE_SITE_URL || PROD_SITE_URL;
 const DIST = path.join(__dirname, "..", "dist");
 
 const DATA = loadData();

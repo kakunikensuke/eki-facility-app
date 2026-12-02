@@ -20,7 +20,9 @@
 //   { type: "contactForm" }           お問い合わせフォーム本体（下記参照）
 
 // サイトの本番URL。フォーム送信後の戻り先（_next）を絶対URLで指定する必要があるため持つ。
-export const SITE_URL = "https://eki.kakuni-lab.com";
+// 2026-12-02 に eki.kakuni-lab.com から kakuni-lab.com（ルート）へ移した（AdSense の6回目の不承認のあと）。
+// scripts/prerender.js の SITE_URL と public/robots.txt も同じ値にそろえる。
+export const SITE_URL = "https://kakuni-lab.com";
 
 // お問い合わせフォームの送信先（FormSubmit）。
 //
@@ -36,6 +38,8 @@ export const SITE_URL = "https://eki.kakuni-lab.com";
 // 初回送信は配信されず「Action Required: Activate FormSubmit on <ドメイン>」という
 // メールが運営者に届く。そのリンクを踏むまで、そのドメインからの送信は届かない
 // （2026-08-15にeki.kakuni-lab.comで発生）。本番ドメインを変えたときは必ず有効化すること。
+// kakuni-lab.com は、もとのルートサイトが同じエイリアスのフォームを使っていたので有効化済みのはず。
+// 移したあと問い合わせが届かなければ、届いた「Activate FormSubmit」のメールのリンクを踏む。
 //
 // ⚠ ただし**メールアドレス宛の有効化リクエスト**（formsubmit.co/<アドレス> への送信）は
 // 出してはいけない。エイリアスが再発行され、同じエイリアスを使っている

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eki.kakuni-lab.com/sitemap.xml
+Sitemap: https://kakuni-lab.com/sitemap.xml

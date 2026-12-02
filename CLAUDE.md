@@ -30,6 +30,18 @@
 - **審査が終わるまで「広告枠（準備中）」のダミーを置かない。** 承認後に
   `components/AdSlot.jsx` を実タグに差し替えて `StationPage.jsx` に戻す
 
+## 2026-12-02 本番を kakuni-lab.com（ルート）へ移した
+
+AdSense の6回目（2026-11-07申込）も「有用性の低いコンテンツ」で不承認（12-02に通知）。審査はドメイン単位で、承認はルートで判断されるとの回答もあるため、ユーザーの判断で、ルートにあった別サイト（「角2ラボ」のデータ記事と海外発送の計算機）をやめ、**kakuni-lab.com そのものを駅前スコアにした**。今回は駅をしぼるスイッチ（下の節）は切のまま。ルートが原因かを切り分けるため。
+
+- **配信**: kakuni-lab.com は Cloudflare Worker「kakuni-lab-hub」の静的配信。**ikebukuro-locker-app の `.github/workflows/deploy-site.yml` がこのリポジトリ（公開）を取ってきて `frontend` を組み立て、`frontend/dist` をそのまま配る**（毎日1回と、手動で動く）。このリポジトリに push しただけでは kakuni-lab.com は変わらない。急ぐときは locker リポジトリの Actions で deploy-site を手で動かす
+- **eki.kakuni-lab.com（Cloudflare Pages）は転送だけ**: `npm run build`（`scripts/build.js`）は `CF_PAGES=1` のとき、サイトを作らず `/* https://kakuni-lab.com/:splat 301` の `_redirects` と案内の index.html だけを出す。手元と Actions ではいつもどおり組み立てる
+- **本番URLの定義は `src/content/pages.js` の `SITE_URL` の1か所**（prerender.js も build.js もそこを読む）。`public/robots.txt` の Sitemap 行は手書きなので一緒に直す
+- **ルートの旧サイトの記事20本**（駅前の店14・ロッカー6・データの話2のうち移したもの）は `frontend/content/articles/*.md` → `/article/<slug>`（`scripts/mdArticles.js`）。旧URL `/articles/<slug>/`・`/topics/<key>/`・`/about/`・`/privacy/` は `public/_redirects` で301。**海外発送の記事6本・計算機・ロッカー検索の振り返り・`/topics/shopping/` は移していないので404**（ユーザー「なくしていいよ」）
+- 問い合わせフォーム（FormSubmit）は旧ルートサイトと同じエイリアスなので kakuni-lab.com でも有効化済みのはず
+- 保存地点: タグ `pre-root-move`（移す前）・`root-move-p1`（記事を移した）・`root-move-p2`（kakuni-lab.com 用に直した）
+- 次: Search Console で `https://kakuni-lab.com/sitemap.xml` を送る。7回目の申込は2〜3週間あけてから
+
 ## 2026-11-11 検索に出す駅をしぼるスイッチ（用意しただけ。切のまま）
 
 AdSense の6回目の審査（2026-11-07申込）の結果待ちのあいだに、また「有用性の低いコンテンツ」で落ちたときの手を用意した。**今は切で、出力は用意する前と全ファイル同じ**（4,193ファイルのハッシュで確認）。審査中は入れない。

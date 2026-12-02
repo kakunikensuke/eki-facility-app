@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/generateApiData.js && vite",
-    "build": "node scripts/generateApiData.js && vite build && node scripts/prerender.js",
+    "build": "node scripts/build.js",
     "generate:api": "node scripts/generateApiData.js",
     "prerender": "node scripts/prerender.js",
     "lint": "oxlint",

@@ -6,3 +6,56 @@
 /yakushiji-temple / 301
 /aeon-laketown-mori /koshigaya-laketown 301
 /takasaki-opa /takasaki 301
+
+# 2026-12-02 kakuni-lab.com のルートにあった旧サイト（ikebukuro-locker-app/site）の URL。
+# 駅前スコアを kakuni-lab.com へ移したとき、駅とロッカーの記事20本は /article/<slug> に移した。
+# 海外発送の記事6本・計算機・ロッカー検索の振り返り・/topics/shopping/ は移していないので 404 のまま。
+/articles/locker-inside-outside-gate/ /article/locker-inside-outside-gate 301
+/articles/locker-inside-outside-gate /article/locker-inside-outside-gate 301
+/articles/locker-prices/ /article/locker-prices 301
+/articles/locker-prices /article/locker-prices 301
+/articles/locker-size-names/ /article/locker-size-names 301
+/articles/locker-size-names /article/locker-size-names 301
+/articles/major-cities-station-area/ /article/major-cities-station-area 301
+/articles/major-cities-station-area /article/major-cities-station-area 301
+/articles/osm-counting-pitfalls/ /article/osm-counting-pitfalls 301
+/articles/osm-counting-pitfalls /article/osm-counting-pitfalls 301
+/articles/population-change-and-station-shops/ /article/population-change-and-station-shops 301
+/articles/population-change-and-station-shops /article/population-change-and-station-shops 301
+/articles/public-data-for-station-analysis/ /article/public-data-for-station-analysis 301
+/articles/public-data-for-station-analysis /article/public-data-for-station-analysis 301
+/articles/station-koban-post-office-library/ /article/station-koban-post-office-library 301
+/articles/station-koban-post-office-library /article/station-koban-post-office-library 301
+/articles/station-nearest-100yen-shop/ /article/station-nearest-100yen-shop 301
+/articles/station-nearest-100yen-shop /article/station-nearest-100yen-shop 301
+/articles/station-nearest-cafe-chain/ /article/station-nearest-cafe-chain 301
+/articles/station-nearest-cafe-chain /article/station-nearest-cafe-chain 301
+/articles/station-nearest-convenience-store/ /article/station-nearest-convenience-store 301
+/articles/station-nearest-convenience-store /article/station-nearest-convenience-store 301
+/articles/station-nearest-drugstore/ /article/station-nearest-drugstore 301
+/articles/station-nearest-drugstore /article/station-nearest-drugstore 301
+/articles/station-nearest-gyudon-burger/ /article/station-nearest-gyudon-burger 301
+/articles/station-nearest-gyudon-burger /article/station-nearest-gyudon-burger 301
+/articles/station-nearest-supermarket/ /article/station-nearest-supermarket 301
+/articles/station-nearest-supermarket /article/station-nearest-supermarket 301
+/articles/suitcase-lockers-shinkansen-stations/ /article/suitcase-lockers-shinkansen-stations 301
+/articles/suitcase-lockers-shinkansen-stations /article/suitcase-lockers-shinkansen-stations 301
+/articles/tokyo-23-wards-station-area/ /article/tokyo-23-wards-station-area 301
+/articles/tokyo-23-wards-station-area /article/tokyo-23-wards-station-area 301
+/articles/tokyo-station-lockers/ /article/tokyo-station-lockers 301
+/articles/tokyo-station-lockers /article/tokyo-station-lockers 301
+/articles/tokyo-vs-osaka-station-area/ /article/tokyo-vs-osaka-station-area 301
+/articles/tokyo-vs-osaka-station-area /article/tokyo-vs-osaka-station-area 301
+/articles/what-explains-land-price/ /article/what-explains-land-price 301
+/articles/what-explains-land-price /article/what-explains-land-price 301
+/articles/when-lockers-are-full/ /article/when-lockers-are-full 301
+/articles/when-lockers-are-full /article/when-lockers-are-full 301
+/topics/towns/ /articles#towns 301
+/topics/towns /articles#towns 301
+/topics/lockers/ /articles#lockers 301
+/topics/lockers /articles#lockers 301
+/topics/notes/ /articles#notes 301
+/topics/notes /articles#notes 301
+/articles/ /articles 301
+/about/ /about 301
+/privacy/ /privacy 301
