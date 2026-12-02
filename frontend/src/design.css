@@ -1581,3 +1581,117 @@ main figure img {
   max-width: 100%;
   height: auto;
 }
+
+/* 手で書いた記事（content/articles/*.md、2026-12-02にルートサイトから移した）の横棒グラフとタイル地図 */
+.doc .bars,
+.doc .tilemap {
+  margin: 20px 0 0;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.doc .bars figcaption,
+.doc .tilemap figcaption {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.doc .bars ul {
+  display: grid;
+  grid-template-columns: auto minmax(3em, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc .bars li {
+  display: contents;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.doc .bar-label {
+  max-width: 11em;
+}
+
+.doc .bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.doc .bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+.doc .bar-value {
+  min-width: 4em;
+  font-family: var(--num);
+  font-size: 12.5px;
+  text-align: right;
+  color: var(--muted);
+}
+
+.doc .tilemap svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.doc .tilemap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc .tilemap-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.doc .swatch {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.doc .tilemap .tilemap-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.doc h3 {
+  margin: 28px 0 10px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.doc ol {
+  padding-left: 1.5em;
+}
+
+.doc blockquote {
+  margin: 16px 0 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--line);
+}

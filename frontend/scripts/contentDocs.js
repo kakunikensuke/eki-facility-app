@@ -19,6 +19,8 @@ import {
   searchStations,
 } from "../src/stationSearch.js";
 import { DAILY_KEYS, NEAR_M, RENT_CALIBRATION_NOTE, RENT_ROOM_M2, formatManYen, formatMeters } from "../src/stationProfileText.js";
+// 手で書いた記事（content/articles/*.md。2026-12-02に kakuni-lab.com のルートサイトから移した）
+import { MD_CATEGORIES, loadMdArticles } from "./mdArticles.js";
 
 const WALK = 10; // サイトの既定の段階（徒歩10分）
 const PUBLIC_SOURCE =
@@ -2254,21 +2256,35 @@ const ARTICLES = [
   articleRent,
 ];
 
-function articlesIndex(articles) {
+const docCards = (list) =>
+  `<ul class="doc-cards">${list
+    .map((x) => `<li><a href="${esc(x.path)}"><b>${esc(x.heading)}</b><span>${esc(x.summary)}</span></a></li>`)
+    .join("")}</ul>`;
+
+// 記事の一覧。データから毎回計算する記事と、手で書いた記事（テーマごと）を分けて並べる
+function articlesIndex(articles, mdArticles) {
+  const mdSections = Object.entries(MD_CATEGORIES)
+    .map(([key, cat]) => {
+      const items = mdArticles.filter((x) => x.category === key);
+      if (items.length === 0) return "";
+      return `<h2 id="${esc(key)}">${esc(cat.name)}（${items.length}本）</h2>` + p(cat.lead) + docCards(items);
+    })
+    .join("");
   return {
     path: "/articles",
-    title: "データで見る駅選び｜住みやすさ駅前スコア",
-    description: "地価・乗降客数・災害リスク・徒歩圏の広さなど、全国の駅のデータから分かったことをまとめた記事の一覧です。",
-    heading: "データで見る駅選び",
+    title: "記事一覧｜住みやすさ駅前スコア",
+    description: "全国の駅の施設・地価・乗降客数・災害リスクのデータから分かったことと、駅前の店やコインロッカーを数えた記事の一覧です。",
+    heading: "記事一覧",
     kicker: ARTICLE_KICKER,
     lead: "全国の駅の施設・地価・乗降客数・ハザードマップのデータから分かったことをまとめています。",
     html:
       p(
-        "駅ごとのページでは1駅ずつの数字しか見えません。ここでは全国の対象駅をまとめて並べ、地価や乗降客数、災害リスクと住みやすさの関係を調べた結果を記事にしています。数字はデータを更新するたびに計算し直しています。"
+        "駅ごとのページでは1駅ずつの数字しか見えません。ここでは全国の対象駅をまとめて並べ、住みやすさとほかのデータの関係や、駅前にどんな店が多いかを調べた結果を記事にしています。"
       ) +
-      `<ul class="doc-cards">${articles
-        .map((x) => `<li><a href="${esc(x.path)}"><b>${esc(x.heading)}</b><span>${esc(x.summary)}</span></a></li>`)
-        .join("")}</ul>`,
+      `<h2 id="data">${esc(ARTICLE_KICKER)}（${articles.length}本）</h2>` +
+      p("地価や乗降客数、災害リスクと住みやすさの関係を調べた記事です。数字はデータを更新するたびに計算し直しています。") +
+      docCards(articles) +
+      mdSections,
   };
 }
 
@@ -2315,9 +2331,14 @@ export function buildDocs(bundles, stationLines, matrix = null) {
     const doc = build(ctx);
     return { ...doc, kind: "article", path: `/article/${doc.slug}`, kicker: ARTICLE_KICKER, lead: doc.summary };
   });
+  const mdArticles = loadMdArticles().map((doc) => ({ ...doc, kind: "article", path: `/article/${doc.slug}` }));
+  const taken = new Set(articles.map((x) => x.slug));
+  for (const x of mdArticles) {
+    if (taken.has(x.slug)) throw new Error(`記事の slug が重なっています: ${x.slug}`);
+  }
   const indexes = [
     { ...linesIndex(ctx), kind: "index", slug: "lines" },
-    { ...articlesIndex(articles), kind: "index", slug: "articles" },
+    { ...articlesIndex(articles, mdArticles), kind: "index", slug: "articles" },
     { ...prefsIndex(prefGroups, ctx), kind: "index", slug: "prefectures" },
   ];
 
@@ -2326,6 +2347,8 @@ export function buildDocs(bundles, stationLines, matrix = null) {
   const nav = {
     lines: allLines.map((l) => ({ slug: l.slug, name: l.name, count: l.stations.length })),
     articles: articles.map((x) => ({ slug: x.slug, heading: x.heading, summary: x.summary })),
+    // 手で書いた記事（新しい順）。トップには先頭の数本だけ出す
+    columns: mdArticles.map((x) => ({ slug: x.slug, heading: x.heading, summary: x.summary })),
     prefectures: prefGroups.map((g) => ({
       name: g.prefecture,
       slug: prefectureSlug(g.prefecture),
@@ -2333,5 +2356,5 @@ export function buildDocs(bundles, stationLines, matrix = null) {
       page: g.rows.length >= PREF_PAGE_MIN,
     })),
   };
-  return { docs: [...indexes, ...prefs, ...lines, ...articles], nav };
+  return { docs: [...indexes, ...prefs, ...lines, ...articles, ...mdArticles], nav };
 }

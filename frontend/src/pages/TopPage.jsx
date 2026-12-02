@@ -24,6 +24,8 @@ const RANKING_LIMIT = 10;
 const NAME_MATCH_LIMIT = 8;
 // トップページに出す路線の数（駅の多い順）。残りは /lines から
 const TOP_LINES_LIMIT = 24;
+// トップに出す手で書いた記事の数（新しい順）。prerender.js と揃える規約
+const TOP_COLUMNS_LIMIT = 6;
 // 何も入力していないときの背景に回す駅の数（都道府県ごとに乗降客数の最も多い、写真のある駅から）
 const FEATURED_COUNT = 8;
 
@@ -232,6 +234,27 @@ export default function TopPage({ stations }) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* 手で書いた記事の新しいもの（prerender.js の topPage と同じ数・同じ並び） */}
+        {docNav && docNav.columns.length > 0 && (
+          <section className="block">
+            <h2 className="block-title">駅前の店とロッカーを数えた記事</h2>
+            <p className="note-text">駅にいちばん近いコンビニのチェーンや、スーツケースが入るロッカーの場所など、駅のまわりを数えた記事です。</p>
+            <ul className="doc-cards">
+              {docNav.columns.slice(0, TOP_COLUMNS_LIMIT).map((x) => (
+                <li key={x.slug}>
+                  <Link to={`/article/${x.slug}`}>
+                    <b>{x.heading}</b>
+                    <span>{x.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="note-text">
+              <Link to="/articles">記事をすべて見る（{docNav.articles.length + docNav.columns.length}本）</Link>
+            </p>
           </section>
         )}
 

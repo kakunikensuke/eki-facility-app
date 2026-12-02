@@ -287,6 +287,8 @@ const PURPOSE_LIMIT = 5;
 const RANKING_LIMIT = 10;
 // トップページに出す路線の数（駅の多い順）。残りは /lines から。TopPage.jsx と揃える規約
 const TOP_LINES_LIMIT = 24;
+// トップページに出す手で書いた記事の数（新しい順）。TopPage.jsx と揃える規約
+const TOP_COLUMNS_LIMIT = 6;
 const SEARCH_PAGE_SIZE = 30;
 
 // 検索結果1行ぶん。画面（SearchPage.jsx / TopPage.jsx）と同じ根拠を文字で出す
@@ -371,6 +373,13 @@ function topPage() {
       <ul>${DOC_NAV.articles
         .map((x) => `<li>${link(`/article/${x.slug}`, x.heading)}: ${esc(x.summary)}</li>`)
         .join("")}</ul>
+      <h2>駅前の店とロッカーを数えた記事</h2>
+      <p>駅にいちばん近いコンビニのチェーンや、スーツケースが入るロッカーの場所など、駅のまわりを数えた記事です。</p>
+      <ul>${DOC_NAV.columns
+        .slice(0, TOP_COLUMNS_LIMIT)
+        .map((x) => `<li>${link(`/article/${x.slug}`, x.heading)}: ${esc(x.summary)}</li>`)
+        .join("")}</ul>
+      <p>${link("/articles", `記事をすべて見る（${DOC_NAV.articles.length + DOC_NAV.columns.length}本）`)}</p>
       <h2>路線から探す</h2>
       <p>路線ごとに、このサイトで扱っている駅を住みやすさの順に並べています。</p>
       <ul>${topLines.map((l) => `<li>${link(`/line/${l.slug}`, l.name)}（${esc(l.count)}駅）</li>`).join("")}</ul>
